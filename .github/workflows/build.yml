@@ -1,0 +1,32 @@
+name: Build MT4 Client APK
+
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Extract build kit
+        run: unzip -o MT4_Client_Build_Kit.zip
+
+      - name: Build MT4 Client
+        run: bash MT4_Client_Build_Kit/build_mt4_client.sh
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: MT4-Client-APK
+          path: MT4_Client_Build_Kit/MT4-Client-debug.apk
+          if-no-files-found: error
